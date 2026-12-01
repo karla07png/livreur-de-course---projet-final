@@ -13,6 +13,7 @@ import java.awt.Component;
 import java.awt.Container;
 import java.awt.Window;
 import java.awt.event.MouseAdapter;
+import java.awt.event.MouseMotionAdapter;
 
 public class JeuLivraisonGame extends Game {
 
@@ -34,6 +35,9 @@ public class JeuLivraisonGame extends Game {
     private boolean chienCapture = false;
     private boolean chienEnCage = false;
     private boolean toucheEAppuyee = false;
+    private final MenuAccueil menu = new MenuAccueil();
+    private boolean menuActif = true;
+    private volatile int actionMenu = 0;
 
     @Override
 
@@ -103,6 +107,30 @@ public class JeuLivraisonGame extends Game {
         if (clavier.isQuitPressed()) {
 
             stop();
+            return;
+        }
+
+        if (menuActif) {
+
+
+            for (Voiture voiture : voitures) {
+                voiture.avancer(voitures, null);
+            }
+
+            int action = actionMenu;
+            actionMenu = 0;
+
+            if (action == 1) {
+                recommencerPartie();
+                menuActif = false;
+            } else if (action == 2) {
+                menu.afficherInstructions(true);
+            } else if (action == 4) {
+                menu.afficherInstructions(false);
+            } else if (action == 3) {
+                stop();
+            }
+
             return;
         }
 
@@ -222,6 +250,18 @@ public class JeuLivraisonGame extends Game {
 
     @Override
     public void drawOnBuffer(Canvas canvas) {
+
+        if (menuActif) {
+            carte.dessiner(canvas, 0, 0);
+
+            for (Voiture voiture : voitures) {
+                voiture.dessiner(canvas, 0, 0);
+            }
+
+            menu.dessiner(canvas, getWidth(), getHeight());
+            return;
+        }
+
         canvas.drawRectangle(0, 0, getWidth(), getHeight(),
                 new Color(50, 120, 85));
 
@@ -359,11 +399,29 @@ public class JeuLivraisonGame extends Game {
         for (var ecouteur : composant.getKeyListeners()) {
 
             if (ecouteur == clavier) {
+                            composant.addMouseMotionListener(new MouseMotionAdapter() {
+                                @Override
+                                public void mouseMoved(MouseEvent e) {
+                                    if (menuActif) {
+                                        menu.survoler(menu.actionClic(
+                                                e.getX(), e.getY(),
+                                                getWidth(), getHeight()));
+                                    }
+                                }
+                            });
 
                 composant.addMouseListener(new MouseAdapter() {
 
                     @Override
+
                     public void mousePressed(MouseEvent clic) {
+
+                        if (menuActif) {
+                            actionMenu = menu.actionClic(
+                                    clic.getX(), clic.getY(),
+                                    getWidth(), getHeight());
+                            return;
+                        }
 
                         int x = getWidth() / 2 - 120;
                         int y = getHeight() / 2 + 60;

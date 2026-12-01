@@ -281,19 +281,11 @@ public class JeuLivraisonGame extends Game {
             voiture.dessiner(canvas, cameraX, cameraY);
         }
 
-        canvas.drawRectangle(0, 0, getWidth(), 56,
-                new Color(30, 50, 60));
-
-        canvas.drawString(20, 24, "JEU DE LIVRAISON", Color.WHITE);
-        canvas.drawString(20, 43,
-                "Fleches : deplacer | Echap : quitter", Color.WHITE);
-
         livreur.dessiner(canvas, cameraX, cameraY);
 
         livraison.dessiner(canvas, livreur, cameraX, cameraY);
 
-        canvas.drawString(350, 24,
-                "Livraisons : " + livraison.getScore(), Color.WHITE);
+
 
         if (chienEnCage) {
             chien.dessinerImmobile(canvas,
@@ -311,28 +303,7 @@ public class JeuLivraisonGame extends Game {
 
         livraison.dessinerDirection(canvas, livreur);
 
-        Color couleurTemps = tempsRestant <= 10
-                ? Color.RED : new Color(255, 219, 119);
-
-        canvas.drawRectangle(345, 29, 140, 25,
-                new Color(20, 32, 40));
-
-        canvas.drawString(355, 43,
-                String.format("TEMPS  %02d:%02d",
-                        tempsRestant / 60, tempsRestant % 60),
-                couleurTemps);
-
-        canvas.drawRectangle(355, 47, 120, 4,
-                Color.GRAY);
-
-        if (tempsRestant > 0) {
-            canvas.drawRectangle(355, 47,
-                    120 * tempsRestant / 60, 4,
-                    couleurTemps);
-        }
-
-
-        canvas.drawString(550, 20, "VIES", Color.WHITE);
+        dessinerHUD(canvas);
 
         if (System.nanoTime() - dernierChoc < 2_000_000_000L) {
             int x = getWidth() / 2 - 140;
@@ -355,6 +326,45 @@ public class JeuLivraisonGame extends Game {
         }
 
 
+    }
+
+    private void dessinerHUD(Canvas canvas) {
+
+        Color dore = new Color(245, 198, 80);
+        Color fond = new Color(16, 28, 37);
+        Color panneau = new Color(38, 55, 66);
+
+        canvas.drawRectangle(0, 0, getWidth(), 56, fond);
+
+        canvas.drawString(15, 22, "MISSION LIVRAISON", dore);
+        canvas.drawString(15, 43,
+                "Fleches : bouger | E : chien", Color.WHITE);
+
+        int xScore = getWidth() / 2 - 65;
+
+        canvas.drawRectangle(xScore, 5, 130, 46, panneau);
+        canvas.drawString(xScore + 20, 22, "LIVRAISONS", Color.WHITE);
+        canvas.drawString(xScore + 55, 42,
+                String.format("%02d", livraison.getScore()), dore);
+
+        int xTemps = getWidth() - 170;
+
+        Color couleurTemps = tempsRestant <= 10
+                ? Color.RED : dore;
+
+        canvas.drawRectangle(xTemps, 5, 155, 46, panneau);
+        canvas.drawString(xTemps + 15, 20, "TEMPS RESTANT", Color.WHITE);
+        canvas.drawString(xTemps + 55, 37,
+                String.format("%02d:%02d",
+                        tempsRestant / 60, tempsRestant % 60),
+                couleurTemps);
+
+        canvas.drawRectangle(xTemps + 10, 43, 135, 4, Color.GRAY);
+
+        if (tempsRestant > 0) {
+            canvas.drawRectangle(xTemps + 10, 43,
+                    135 * tempsRestant / 60, 4, couleurTemps);
+        }
     }
 
     private void dessinerFinPartie(Canvas canvas) {

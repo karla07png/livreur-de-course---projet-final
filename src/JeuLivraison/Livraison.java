@@ -90,10 +90,17 @@ public class Livraison {
 
         index = (index + 8) % 8;
 
-        canvas.drawRectangle(20, 65, 160, 30, Color.BLACK);
+        Color dore = new Color(245, 198, 80);
+        Color fond = new Color(16, 28, 37);
 
-        canvas.drawString(30, 85,
-                "Destination : " + fleches[index], Color.GREEN);
+        canvas.drawRectangle(20, 65, 200, 48, fond);
+        canvas.drawRectangle(20, 65, 3, 48, dore);
+
+        canvas.drawString(32, 82,
+                "PROCHAINE LIVRAISON", Color.WHITE);
+
+        canvas.drawString(32, 102,
+                "Direction : " + fleches[index], dore);
     }
 
     public int getScore() {

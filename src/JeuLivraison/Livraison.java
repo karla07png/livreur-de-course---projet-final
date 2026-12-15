@@ -77,31 +77,24 @@ public class Livraison {
                 new Color(38, 48, 57));
     }
 
-    public void dessinerDirection(Canvas canvas, Livreur livreur) {
 
+
+    public void dessinerDirection(Canvas canvas, Livreur livreur) {
         int dx = destinations[destination][0] - livreur.getX();
         int dy = destinations[destination][1] - livreur.getY();
 
         String[] fleches = {"→", "↘", "↓", "↙", "←", "↖", "↑", "↗"};
 
         double angle = Math.atan2(dy, dx);
+        int index = ((int) Math.round(angle / (Math.PI / 4)) + 8) % 8;
 
-        int index = (int) Math.round(angle / (Math.PI / 4));
-
-        index = (index + 8) % 8;
-
-        Color dore = new Color(245, 198, 80);
-        Color fond = new Color(16, 28, 37);
-
-        canvas.drawRectangle(20, 65, 200, 48, fond);
-        canvas.drawRectangle(20, 65, 3, 48, dore);
-
-        canvas.drawString(32, 82,
-                "PROCHAINE LIVRAISON", Color.WHITE);
-
-        canvas.drawString(32, 102,
-                "Direction : " + fleches[index], dore);
+        Color fond = new Color(49, 76, 64);
+        Color or = new Color(245, 199, 107);
+        canvas.drawRectangle(175, 6, 125, 35, fond);
+        canvas.drawString(185, 20, "DESTINATION", Color.WHITE);
+        canvas.drawString(185, 36, "Direction " + fleches[index], or);
     }
+
 
     public int getScore() {
         return score;

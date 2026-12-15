@@ -162,13 +162,8 @@ public class JeuLivraisonGame extends Game {
 
         dessinerChien(canvas, cameraX, cameraY);
 
-        partie.getLivraison().dessinerDirection(
-                canvas, livreur
-        );
-
-        affichage.dessiner(
-                canvas, partie, getWidth(), getHeight()
-        );
+        affichage.dessiner(canvas, partie, getWidth(), getHeight());
+        partie.getLivraison().dessinerDirection(canvas, livreur);
 
         if (partie.estEnPause()) {
             affichage.dessinerFin(

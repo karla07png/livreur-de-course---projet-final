@@ -14,24 +14,13 @@ public class GestionPartie {
     private CarteVille carte;
     private Livreur livreur;
     private Livraison livraison;
-    private Chien chien;
+
     private Voiture[] voitures;
     private Chronometre chrono;
 
-    private boolean capture;
-    private boolean enCage;
-    private boolean toucheE;
+    private GestionChien gestionChien;
     private boolean niveauReussi;
     private boolean jeuTermine;
-
-    private long derniereMorsure;
-    private long dernierMessage;
-
-    private long derniereAnimationLivraison;
-    private String message = "";
-    private int typeDerniereCollision;
-
-
 
     public GestionPartie(GamePad clavier) {
         this.clavier = clavier;
@@ -44,15 +33,16 @@ public class GestionPartie {
         demarrerNiveau();
         MusiqueFond.demarrer();
     }
-
     private void demarrerNiveau() {
         carte = new CarteVille();
         livreur = new Livreur(
                 clavier, carte.getLargeur(), carte.getHauteur()
         );
         livraison = new Livraison();
-        chien = new Chien(
-                carte.getLargeur(), carte.getHauteur()
+
+        gestionChien = new GestionChien(
+                clavier,
+                new Chien(carte.getLargeur(), carte.getHauteur())
         );
 
         Niveau niveau = niveaux.getNiveauActuel();
@@ -66,18 +56,13 @@ public class GestionPartie {
         chrono = new Chronometre(niveau.getDureeSecondes());
         collisions.recommencer();
 
-        capture = false;
-        enCage = false;
-        toucheE = false;
         niveauReussi = false;
         jeuTermine = false;
-        derniereMorsure = 0;
         effets.recommencer();
 
 
 
     }
-
     public boolean suivant() {
         if (!niveauReussi || !niveaux.passerAuSuivant()) {
             return false;
@@ -97,7 +82,8 @@ public class GestionPartie {
         if (estEnPause()  || pauseManuelle()) return;
 
         deplacerLivreur();
-        gererChien();
+
+        gestionChien.update(livreur, carte, voitures);
 
         int avant = livraison.getScore();
         livraison.update(livreur);
@@ -120,8 +106,7 @@ public class GestionPartie {
                 y + livreur.getHeight() - 1
         );
 
-        boolean ralenti = System.nanoTime() - derniereMorsure
-                < 3_000_000_000L;
+        boolean ralenti = gestionChien.estRalenti();
 
         livreur.adapterVitesse(pelouse || ralenti);
         livreur.update();
@@ -133,37 +118,11 @@ public class GestionPartie {
         }
     }
 
-    private void gererChien() {
-        boolean e = clavier.isCapturePressed();
-
-        if (e && !toucheE) {
-            int[] cage = carte.trouverCage(livreur);
-
-            if (capture && cage != null) {
-                capture = false;
-                enCage = true;
-                chien.moveTo(cage[0] - 16, cage[1] - 40);
-            } else if (!capture && !enCage
-                    && chien.estProche(livreur)) {
-                capture = true;
-            }
-        }
-
-        toucheE = e;
-
-        if (!capture && !enCage) {
-            chien.poursuivre(livreur, carte, voitures);
-        }
-    }
-
 
     private void livraisonReussie() {
 
         effets.livraison();
-        if (enCage) {
-            enCage = false;
-            chien.reapparaitre(carte, livreur);
-        }
+        gestionChien.apresLivraison(carte, livreur);
 
         if (niveaux.objectifAtteint(livraison.getScore())) {
             niveauReussi = true;
@@ -183,9 +142,10 @@ public class GestionPartie {
     }
 
 
+
     private void gererCollisions() {
         boolean voitureTouche = false;
-        Chien actif = (!capture && !enCage) ? chien : null;
+        Chien actif = gestionChien.getChienActif();
 
         for (Voiture v : voitures) {
             v.avancer(voitures, actif);
@@ -196,13 +156,11 @@ public class GestionPartie {
         }
 
         boolean morsure = actif != null
-                && chien.toucheLivreur(livreur);
+                && actif.toucheLivreur(livreur);
 
         int penalite = collisions.verifierCollisions(
                 voitureTouche, morsure
         );
-
-
 
         if (penalite > 0) {
             GestionSons.collision();
@@ -210,15 +168,15 @@ public class GestionPartie {
             effets.collision(penalite);
 
             if (penalite == GestionCollision.PENALITE_CHIEN) {
-                derniereMorsure = System.nanoTime();
+                gestionChien.enregistrerMorsure();
             }
         }
 
-
         if (morsure) {
-            chien.reapparaitre(carte, livreur);
+            gestionChien.getChien().reapparaitre(carte, livreur);
         }
     }
+
 
 
     public void basculerPause() {
@@ -257,39 +215,32 @@ public class GestionPartie {
     public CarteVille getCarte() { return carte; }
     public Livreur getLivreur() { return livreur; }
     public Livraison getLivraison() { return livraison; }
-    public Chien getChien() { return chien; }
+
     public Voiture[] getVoitures() { return voitures; }
     public Chronometre getChronometre() { return chrono; }
     public Niveau getNiveau() { return niveaux.getNiveauActuel(); }
     public int getPieces() { return recompenses.getPieces(); }
-    public boolean chienCapture() { return capture; }
-    public boolean chienEnCage() { return enCage; }
 
+    public Chien getChien() { return gestionChien.getChien(); }
+    public boolean chienCapture() { return gestionChien.estCapture(); }
+    public boolean chienEnCage() { return gestionChien.estEnCage(); }
     public String getMessage() {
-        return System.nanoTime() - dernierMessage < 2_000_000_000L
-                ? message : "";
+        return effets.getMessage();
     }
 
-
     public int getTypeDerniereCollision() {
-        return typeDerniereCollision;
+        return effets.getTypeDerniereCollision();
     }
 
     public boolean effetCollisionActif() {
-        return typeDerniereCollision != 0
-                && System.nanoTime() - dernierMessage < 300_000_000L;
+        return effets.effetCollisionActif();
     }
 
-
     public boolean animationLivraisonActive() {
-        return derniereAnimationLivraison != 0
-                && System.nanoTime() - derniereAnimationLivraison < 1_200_000_000L;
+        return effets.animationLivraisonActive();
     }
 
     public double progressionAnimationLivraison() {
-        return Math.min(1.0,
-                (System.nanoTime() - derniereAnimationLivraison) / 1_200_000_000.0);
+        return effets.progressionAnimationLivraison();
     }
-
-
 }

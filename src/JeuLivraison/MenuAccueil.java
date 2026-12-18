@@ -154,10 +154,11 @@ public class MenuAccueil {
 
         g.drawString("Fleches : deplacer le livreur", 40, 150);
         g.drawString("E : capturer ou enfermer le chien", 40, 185);
-        g.drawString("Atteindre la destination jaune", 40, 220);
-        g.drawString("Accident : -10 secondes", 40, 255);
-        g.drawString("Morsure : -5 secondes", 40, 290);
-        g.drawString("Chaque livraison relance le chrono", 40, 325);
+        g.drawString("P : pause / reprendre", 40, 220);
+        g.drawString("M : activer / couper la musique", 40, 255);
+        g.drawString("Atteindre la destination jaune", 40, 290);
+        g.drawString("Accident : -10 secondes", 40, 325);
+        g.drawString("Morsure : -5 secondes", 40, 360);
 
         dessinerBouton(g, "RETOUR", 400, true);
     }

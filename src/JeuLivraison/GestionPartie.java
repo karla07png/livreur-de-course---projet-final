@@ -36,6 +36,7 @@ public class GestionPartie {
         niveaux.recommencer();
         recompenses.recommencer();
         demarrerNiveau();
+        MusiqueFond.demarrer();
     }
 
     private void demarrerNiveau() {
@@ -85,7 +86,7 @@ public class GestionPartie {
     }
 
     public void update() {
-        if (estEnPause()) return;
+        if (estEnPause()  || pauseManuelle()) return;
 
         deplacerLivreur();
         gererChien();
@@ -147,6 +148,7 @@ public class GestionPartie {
         }
     }
 
+
     private void livraisonReussie() {
         if (enCage) {
             enCage = false;
@@ -155,16 +157,21 @@ public class GestionPartie {
 
         if (niveaux.objectifAtteint(livraison.getScore())) {
             niveauReussi = true;
-            recompenses.attribuerRecompense(
-                    niveaux.getNiveauActuel()
-            );
+            recompenses.attribuerRecompense(niveaux.getNiveauActuel());
             jeuTermine = !niveaux.existeNiveauSuivant();
+
+            if (jeuTermine) {
+                MusiqueFond.arreter();
+                GestionSons.victoire();
+            } else {
+                GestionSons.livraison();
+            }
         } else {
-            chrono.recommencer(
-                    niveaux.getNiveauActuel().getDureeSecondes()
-            );
+            GestionSons.livraison();
+            chrono.recommencer(niveaux.getNiveauActuel().getDureeSecondes());
         }
     }
+
 
     private void gererCollisions() {
         boolean voitureTouche = false;
@@ -186,6 +193,8 @@ public class GestionPartie {
         );
 
         if (penalite > 0) {
+
+            GestionSons.collision();
             chrono.appliquerPenalite(penalite);
             dernierMessage = System.nanoTime();
 
@@ -202,6 +211,24 @@ public class GestionPartie {
             chien.reapparaitre(carte, livreur);
         }
     }
+
+
+    public void basculerPause() {
+        if (niveauReussi || chrono.estTermine()) {
+            return;
+        }
+
+        if (chrono.estEnPause()) {
+            chrono.reprendre();
+        } else {
+            chrono.mettreEnPause();
+        }
+    }
+
+    public boolean pauseManuelle() {
+        return chrono.estEnPause();
+    }
+
 
     public boolean estEnPause() {
         return niveauReussi || chrono.estTermine();

@@ -5,6 +5,8 @@ import Engine.Canvas;
 import Engine.Game;
 import Engine.GamePad;
 import java.awt.Color;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 
 public class JeuLivraisonGame extends Game {
 
@@ -15,6 +17,7 @@ public class JeuLivraisonGame extends Game {
     private final AffichageHUD affichage = new AffichageHUD();
 
     private boolean menuActif = true;
+    private boolean musiqueActive = true;
     private volatile int actionMenu;
     private volatile int actionFin;
 
@@ -23,7 +26,31 @@ public class JeuLivraisonGame extends Game {
         clavier = new GamePad();
         addKeyListener(clavier);
 
+
+        addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_P && !e.isActionKey()) {
+                    if (!menuActif) {
+                        partie.basculerPause();
+                    }
+                }
+
+                if (e.getKeyCode() == KeyEvent.VK_M) {
+                    if (musiqueActive) {
+                        MusiqueFond.arreter();
+                    } else {
+                        MusiqueFond.demarrer();
+                    }
+
+                    musiqueActive = !musiqueActive;
+                }
+            }
+        });
+
+
         partie = new GestionPartie(clavier);
+        MusiqueFond.demarrer();
 
         new GestionSouris(
                 clavier, menu, new GestionSouris.Actions() {
@@ -62,6 +89,7 @@ public class JeuLivraisonGame extends Game {
     @Override
     public void update() {
         if (clavier.isQuitPressed()) {
+            GestionSons.arreter();
             stop();
             return;
         }
@@ -92,6 +120,7 @@ public class JeuLivraisonGame extends Game {
         actionMenu = 0;
 
         if (action == 1) {
+            MusiqueFond.demarrer();
             partie.nouvellePartie();
             menuActif = false;
         } else if (action == 2) {
@@ -170,6 +199,37 @@ public class JeuLivraisonGame extends Game {
                     canvas, partie, getWidth(), getHeight()
             );
         }
+
+
+
+        if (partie.pauseManuelle()) {
+            canvas.drawRectangle(
+                    0, 0, getWidth(), getHeight(),
+                    new Color(0, 0, 0, 170)
+            );
+
+            canvas.drawRectangle(
+                    getWidth() / 2 - 170,
+                    getHeight() / 2 - 65,
+                    340, 130,
+                    new Color(32, 53, 47)
+            );
+
+            canvas.drawString(
+                    getWidth() / 2 - 30,
+                    getHeight() / 2 - 15,
+                    "PAUSE",
+                    Color.WHITE
+            );
+
+            canvas.drawString(
+                    getWidth() / 2 - 110,
+                    getHeight() / 2 + 25,
+                    "Appuie sur P pour reprendre",
+                    new Color(245, 199, 107)
+            );
+        }
+
     }
 
     private void dessinerChien(

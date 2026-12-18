@@ -39,14 +39,18 @@ public class Livraison {
         }
     }
 
-    public void update(Livreur livreur) {
 
+    public void update(Livreur livreur) {
         int x = destinations[destination][0];
         int y = destinations[destination][1];
 
-        if (Math.abs(livreur.getX() - x) < 40
-                && Math.abs(livreur.getY() - y) < 40) {
+        int piedsX = livreur.getX() + livreur.getWidth() / 2;
+        int piedsY = livreur.getY() + livreur.getHeight();
 
+        int distanceX = Math.abs(piedsX - x);
+        int distanceY = Math.abs(piedsY - y);
+
+        if (distanceX <= 35 && distanceY <= 35) {
             score++;
 
             int ancienneDestination = destination;
@@ -56,6 +60,7 @@ public class Livraison {
             } while (destination == ancienneDestination);
         }
     }
+
 
     public void dessiner(Canvas canvas, Livreur livreur,
                          int cameraX, int cameraY) {

@@ -13,6 +13,11 @@ public class AffichageHUD {
     private static final Color BLANC = new Color(245, 240, 223);
     private static final Color ALERTE = new Color(233, 121, 96);
 
+
+    private final long debutAnimation = System.nanoTime();
+    private final java.util.Random hasardAnimation = new java.util.Random(42);
+
+
     public void dessiner(Canvas c, GestionPartie p, int largeur, int hauteur) {
         int niveau = p.getNiveau().getNumero();
         int score = p.getLivraison().getScore();
@@ -70,17 +75,58 @@ public class AffichageHUD {
         c.drawString(x + 12, 80, message, new Color(255, 215, 145));
     }
 
+
     public void dessinerFin(Canvas c, GestionPartie p, int largeur, int hauteur) {
+
+
         int x = largeur / 2 - 190;
         int y = hauteur / 2 - 145;
 
-        c.drawRectangle(0, 0, largeur, hauteur, new Color(0, 0, 0, 180));
+        c.drawRectangle(0, 0, largeur, hauteur,
+                new Color(0, 0, 0, 180));
+
+        if (p.jeuTermine()) {
+
+
+            dessinerConfettis(c, largeur, hauteur);
+            Color fondVictoire = new Color(32, 53, 47);
+            Color panneauVictoire = new Color(49, 76, 64);
+            Color orVictoire = new Color(245, 199, 107);
+            Color blancVictoire = new Color(245, 240, 223);
+
+            c.drawRectangle(x, y, 380, 290, orVictoire);
+            c.drawRectangle(x + 4, y + 4, 372, 282, fondVictoire);
+
+            c.drawString(x + 152, y + 38, "★ ★ ★", orVictoire);
+            c.drawString(x + 95, y + 65, "MISSION ACCOMPLIE !", orVictoire);
+            c.drawString(x + 75, y + 91, "Tu as termine les 3 niveaux !", blancVictoire);
+
+            c.drawRectangle(x + 35, y + 111, 145, 84, panneauVictoire);
+            c.drawRectangle(x + 200, y + 111, 145, 84, panneauVictoire);
+
+            c.drawString(x + 64, y + 139, "LIVRAISONS", blancVictoire);
+            c.drawString(x + 95, y + 169, "16", orVictoire);
+
+            c.drawString(x + 242, y + 139, "PIECES", blancVictoire);
+            c.drawString(x + 252, y + 169, "" + p.getPieces(), orVictoire);
+
+            c.drawString(x + 90, y + 217, "BRAVO, CHAMPION !", orVictoire);
+
+            c.drawRectangle(x + 60, y + 225, 260, 40, orVictoire);
+            c.drawString(x + 155, y + 250, "REJOUER", Color.BLACK);
+
+            return;
+        }
+
+
+
+
+
+
         c.drawRectangle(x, y, 380, 290, OR);
         c.drawRectangle(x + 3, y + 3, 374, 284, FOND);
 
-        String titre = p.jeuTermine()
-                ? "JEU TERMINE !"
-                : p.niveauReussi()
+        String titre = p.niveauReussi()
                 ? "NIVEAU REUSSI !"
                 : "TEMPS ECOULE !";
 
@@ -102,4 +148,33 @@ public class AffichageHUD {
         c.drawString(x + 130, y + 250,
                 "RECOMMENCER", Color.BLACK);
     }
+
+
+    private void dessinerConfettis(Canvas c, int largeur, int hauteur) {
+        double temps = (System.nanoTime() - debutAnimation) / 1_000_000_000.0;
+
+        hasardAnimation.setSeed(42);
+
+        Color[] couleurs = {
+                new Color(245, 199, 107),
+                new Color(255, 235, 170),
+                new Color(118, 195, 145),
+                new Color(233, 121, 96)
+        };
+
+        for (int i = 0; i < 90; i++) {
+            int departX = hasardAnimation.nextInt(Math.max(1, largeur));
+            int departY = hasardAnimation.nextInt(Math.max(1, hauteur));
+            int vitesse = 35 + hasardAnimation.nextInt(75);
+            int taille = 3 + hasardAnimation.nextInt(5);
+
+            int x = (int) (departX + Math.sin(temps * 2 + i) * 18);
+            int y = (int) ((departY + temps * vitesse) % hauteur);
+
+            c.drawRectangle(x, y, taille, taille,
+                    couleurs[i % couleurs.length]);
+        }
+    }
+
+
 }

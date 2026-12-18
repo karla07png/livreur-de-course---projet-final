@@ -192,6 +192,18 @@ public class JeuLivraisonGame extends Game {
         dessinerChien(canvas, cameraX, cameraY);
 
         affichage.dessiner(canvas, partie, getWidth(), getHeight());
+
+        if (partie.effetCollisionActif()) {
+            Color couleur = partie.getTypeDerniereCollision()
+                    == GestionCollision.PENALITE_VOITURE
+                    ? new Color(255, 45, 45, 90)
+                    : new Color(255, 150, 40, 90);
+
+            canvas.drawRectangle(
+                    0, 0, getWidth(), getHeight(), couleur
+            );
+        }
+
         partie.getLivraison().dessinerDirection(canvas, livreur);
 
         if (partie.estEnPause()) {

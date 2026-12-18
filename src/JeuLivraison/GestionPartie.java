@@ -9,6 +9,7 @@ public class GestionPartie {
     private final GestionNiveaux niveaux = new GestionNiveaux();
     private final GestionRecompense recompenses = new GestionRecompense();
     private final GestionCollision collisions = new GestionCollision();
+    private final GestionEffets effets = new GestionEffets();
 
     private CarteVille carte;
     private Livreur livreur;
@@ -25,7 +26,12 @@ public class GestionPartie {
 
     private long derniereMorsure;
     private long dernierMessage;
+
+    private long derniereAnimationLivraison;
     private String message = "";
+    private int typeDerniereCollision;
+
+
 
     public GestionPartie(GamePad clavier) {
         this.clavier = clavier;
@@ -66,8 +72,10 @@ public class GestionPartie {
         niveauReussi = false;
         jeuTermine = false;
         derniereMorsure = 0;
-        dernierMessage = 0;
-        message = "";
+        effets.recommencer();
+
+
+
     }
 
     public boolean suivant() {
@@ -150,6 +158,8 @@ public class GestionPartie {
 
 
     private void livraisonReussie() {
+
+        effets.livraison();
         if (enCage) {
             enCage = false;
             chien.reapparaitre(carte, livreur);
@@ -192,20 +202,18 @@ public class GestionPartie {
                 voitureTouche, morsure
         );
 
-        if (penalite > 0) {
 
+
+        if (penalite > 0) {
             GestionSons.collision();
             chrono.appliquerPenalite(penalite);
-            dernierMessage = System.nanoTime();
-
-            message = penalite == GestionCollision.PENALITE_VOITURE
-                    ? "ACCIDENT : -10 secondes"
-                    : "MORSURE : -5 secondes";
+            effets.collision(penalite);
 
             if (penalite == GestionCollision.PENALITE_CHIEN) {
-                derniereMorsure = dernierMessage;
+                derniereMorsure = System.nanoTime();
             }
         }
+
 
         if (morsure) {
             chien.reapparaitre(carte, livreur);
@@ -261,4 +269,27 @@ public class GestionPartie {
         return System.nanoTime() - dernierMessage < 2_000_000_000L
                 ? message : "";
     }
+
+
+    public int getTypeDerniereCollision() {
+        return typeDerniereCollision;
+    }
+
+    public boolean effetCollisionActif() {
+        return typeDerniereCollision != 0
+                && System.nanoTime() - dernierMessage < 300_000_000L;
+    }
+
+
+    public boolean animationLivraisonActive() {
+        return derniereAnimationLivraison != 0
+                && System.nanoTime() - derniereAnimationLivraison < 1_200_000_000L;
+    }
+
+    public double progressionAnimationLivraison() {
+        return Math.min(1.0,
+                (System.nanoTime() - derniereAnimationLivraison) / 1_200_000_000.0);
+    }
+
+
 }

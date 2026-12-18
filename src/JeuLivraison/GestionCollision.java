@@ -32,6 +32,7 @@ public class GestionCollision{
             }
 
             if (penalite > 0) {
+
                 dernierChoc = maintenant;
             }
         }

@@ -65,6 +65,8 @@ public class AffichageHUD {
         if (p.getMessage() != null && !p.getMessage().isEmpty()) {
             dessinerMessage(c, p.getMessage(), largeur);
         }
+
+        dessinerAnimationLivraison(c, p, largeur);
     }
 
     private void dessinerMessage(Canvas c, String message, int largeur) {
@@ -120,7 +122,31 @@ public class AffichageHUD {
 
 
 
+        if (!p.niveauReussi()) {
+            c.drawRectangle(x, y, 380, 290, ALERTE);
+            c.drawRectangle(x + 4, y + 4, 372, 282, FOND);
 
+            c.drawString(x + 125, y + 45, "TEMPS ECOULE !", ALERTE);
+
+            c.drawString(x + 95, y + 90,
+                    "Niveau : " + p.getNiveau().getNumero(), BLANC);
+
+            c.drawString(x + 95, y + 120,
+                    "Livraisons : " + p.getLivraison().getScore()
+                            + " / " + p.getNiveau().getObjectifLivraisons(), BLANC);
+
+            c.drawString(x + 95, y + 150,
+                    "Pieces : " + p.getPieces(), OR);
+
+            c.drawString(x + 95, y + 190,
+                    "Tu peux faire mieux !", BLANC);
+
+            c.drawRectangle(x + 60, y + 225, 260, 40, OR);
+            c.drawString(x + 130, y + 250,
+                    "RECOMMENCER", Color.BLACK);
+
+            return;
+        }
 
 
         c.drawRectangle(x, y, 380, 290, OR);
@@ -174,6 +200,30 @@ public class AffichageHUD {
             c.drawRectangle(x, y, taille, taille,
                     couleurs[i % couleurs.length]);
         }
+    }
+
+
+
+    private void dessinerAnimationLivraison(Canvas c, GestionPartie p, int largeur) {
+        if (!p.animationLivraisonActive()) {
+            return;
+        }
+
+        double progression = p.progressionAnimationLivraison();
+        int x = largeur / 2 - 90;
+        int y = 115 - (int) (progression * 35);
+
+        c.drawRectangle(x - 12, y - 24, 204, 42, PANNEAU);
+        c.drawRectangle(x - 12, y - 24, 204, 3, OR);
+
+        c.drawString(x + 25, y, "+1 LIVRAISON !", OR);
+
+        int mouvement = (int) (progression * 30);
+
+        c.drawString(x - 5 - mouvement, y - 12, "*", OR);
+        c.drawString(x + 175 + mouvement, y - 12, "*", OR);
+        c.drawString(x + 10, y + 12 + mouvement, "*", BLANC);
+        c.drawString(x + 160, y + 12 + mouvement, "*", BLANC);
     }
 
 

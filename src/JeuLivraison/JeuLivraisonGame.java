@@ -4,7 +4,8 @@ package JeuLivraison;
 import Engine.Canvas;
 import Engine.Game;
 import Engine.GamePad;
-import java.awt.Color;
+
+import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 
@@ -16,74 +17,24 @@ public class JeuLivraisonGame extends Game {
     private final MenuAccueil menu = new MenuAccueil();
     private final AffichageHUD affichage = new AffichageHUD();
 
+    private final Camera camera = new Camera();
     private boolean menuActif = true;
     private boolean musiqueActive = true;
     private volatile int actionMenu;
     private volatile int actionFin;
 
     @Override
+
     public void initialize() {
         clavier = new GamePad();
         addKeyListener(clavier);
 
-
-        addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyPressed(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_P && !e.isActionKey()) {
-                    if (!menuActif) {
-                        partie.basculerPause();
-                    }
-                }
-
-                if (e.getKeyCode() == KeyEvent.VK_M) {
-                    if (musiqueActive) {
-                        MusiqueFond.arreter();
-                    } else {
-                        MusiqueFond.demarrer();
-                    }
-
-                    musiqueActive = !musiqueActive;
-                }
-            }
-        });
-
+        installerClavier();
 
         partie = new GestionPartie(clavier);
         MusiqueFond.demarrer();
 
-        new GestionSouris(
-                clavier, menu, new GestionSouris.Actions() {
-
-            public boolean menuActif() {
-                return JeuLivraisonGame.this.menuActif;
-            }
-
-            public void actionMenu(int action) {
-                JeuLivraisonGame.this.actionMenu = action;
-            }
-
-            public void recommencer() {
-                actionFin = 1;
-            }
-
-            public void suivant() {
-                actionFin = 2;
-            }
-
-            public GestionPartie partie() {
-                return JeuLivraisonGame.this.partie;
-            }
-
-            public int largeur() {
-                return getWidth();
-            }
-
-            public int hauteur() {
-                return getHeight();
-            }
-        }
-        ).installer();
+        installerSouris();
     }
 
     @Override
@@ -155,25 +106,15 @@ public class JeuLivraisonGame extends Game {
     }
 
     private void dessinerPartie(Canvas canvas) {
+
         CarteVille carte = partie.getCarte();
         Livreur livreur = partie.getLivreur();
 
-        int cameraX = Math.max(
-                0, Math.min(
-                        livreur.getX() - getWidth() / 2,
-                        Math.max(0, carte.getLargeur() - getWidth())
-                )
-        );
+        camera.update(livreur, carte, getWidth(), getHeight());
 
-        int hauteurHUD = 48;
+        int cameraX = camera.getX();
+        int cameraY = camera.getY();
 
-        int cameraY = Math.max(
-                -hauteurHUD, Math.min(
-                        livreur.getY() - (getHeight() + hauteurHUD) / 2,
-                        Math.max(-hauteurHUD,
-                                carte.getHauteur() - getHeight())
-                )
-        );
 
         canvas.drawRectangle(
                 0, 0, getWidth(), getHeight(),
@@ -194,18 +135,9 @@ public class JeuLivraisonGame extends Game {
 
         dessinerChien(canvas, cameraX, cameraY);
 
-        affichage.dessiner(canvas, partie, getWidth(), getHeight());
+        affichage.dessiner(canvas, partie, getWidth());
 
-        if (partie.effetCollisionActif()) {
-            Color couleur = partie.getTypeDerniereCollision()
-                    == GestionCollision.PENALITE_VOITURE
-                    ? new Color(255, 45, 45, 90)
-                    : new Color(255, 150, 40, 90);
-
-            canvas.drawRectangle(
-                    0, 0, getWidth(), getHeight(), couleur
-            );
-        }
+        dessinerEffetCollision(canvas);
 
         partie.getLivraison().dessinerDirection(canvas, livreur);
 
@@ -216,7 +148,68 @@ public class JeuLivraisonGame extends Game {
         }
 
 
+        dessinerPause(canvas);
 
+    }
+
+    private void installerClavier() {
+        addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_P && !e.isActionKey()) {
+                    if (!menuActif) {
+                        partie.basculerPause();
+                    }
+                }
+
+                if (e.getKeyCode() == KeyEvent.VK_M) {
+                    if (musiqueActive) {
+                        MusiqueFond.arreter();
+                    } else {
+                        MusiqueFond.demarrer();
+                    }
+
+                    musiqueActive = !musiqueActive;
+                }
+            }
+        });
+    }
+
+    private void installerSouris() {
+        new GestionSouris(
+                clavier, menu, new GestionSouris.Actions() {
+
+            public boolean menuActif() {
+                return JeuLivraisonGame.this.menuActif;
+            }
+
+            public void actionMenu(int action) {
+                JeuLivraisonGame.this.actionMenu = action;
+            }
+
+            public void recommencer() {
+                actionFin = 1;
+            }
+
+            public void suivant() {
+                actionFin = 2;
+            }
+
+            public GestionPartie partie() {
+                return JeuLivraisonGame.this.partie;
+            }
+
+            public int largeur() {
+                return getWidth();
+            }
+
+            public int hauteur() {
+                return getHeight();
+            }
+        }).installer();
+    }
+
+    private void dessinerPause(Canvas canvas) {
         if (partie.pauseManuelle()) {
             canvas.drawRectangle(
                     0, 0, getWidth(), getHeight(),
@@ -244,7 +237,19 @@ public class JeuLivraisonGame extends Game {
                     new Color(245, 199, 107)
             );
         }
+    }
 
+    private void dessinerEffetCollision(Canvas canvas) {
+        if (partie.effetCollisionActif()) {
+            Color couleur = partie.getTypeDerniereCollision()
+                    == GestionCollision.PENALITE_VOITURE
+                    ? new Color(255, 45, 45, 90)
+                    : new Color(255, 150, 40, 90);
+
+            canvas.drawRectangle(
+                    0, 0, getWidth(), getHeight(), couleur
+            );
+        }
     }
 
     private void dessinerChien(

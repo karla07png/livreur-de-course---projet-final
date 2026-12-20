@@ -18,7 +18,7 @@ public class AffichageHUD {
     private final java.util.Random hasardAnimation = new java.util.Random(42);
 
 
-    public void dessiner(Canvas c, GestionPartie p, int largeur, int hauteur) {
+    public void dessiner(Canvas c, GestionPartie p, int largeur) {
         int niveau = p.getNiveau().getNumero();
         int score = p.getLivraison().getScore();
         int objectif = p.getNiveau().getObjectifLivraisons();

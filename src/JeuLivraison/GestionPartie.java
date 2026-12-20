@@ -31,7 +31,7 @@ public class GestionPartie {
         niveaux.recommencer();
         recompenses.recommencer();
         demarrerNiveau();
-        MusiqueFond.demarrer();
+
     }
     private void demarrerNiveau() {
         carte = new CarteVille();

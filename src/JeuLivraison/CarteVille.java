@@ -1,12 +1,12 @@
 package JeuLivraison;
 
 import Engine.Canvas;
+
 import javax.imageio.ImageIO;
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.awt.Color;
-import java.awt.Graphics2D;
 
 public class CarteVille {
     private final BufferedImage image;
@@ -19,6 +19,15 @@ public class CarteVille {
             {64, 960}, {640, 960}, {1184, 960},
             {1728, 960}, {32, 1312},
             {320, 1312}, {672, 1312}
+    };
+
+    private final int[] maisonsX = {96, 640, 1152, 1664};
+    private final int[] maisonsY = {96, 512, 896, 1248};
+
+    private final int[][] cages = {
+            {288, 160}, {1248, 160},
+            {1792, 544}, {288, 960},
+            {1248, 1312}, {1792, 1312}
     };
     private final BufferedImage decor;
 
@@ -59,14 +68,6 @@ public class CarteVille {
 
         g.drawImage(image, 0, 0, null);
 
-        int[] maisonsX = {96, 640, 1152, 1664};
-        int[] maisonsY = {96, 512, 896, 1248};
-
-        int[][] cages = {
-                {288, 160}, {1248, 160},
-                {1792, 544}, {288, 960},
-                {1248, 1312}, {1792, 1312}
-        };
 
         g.setColor(new Color(133, 185, 120));
 
@@ -165,30 +166,17 @@ public class CarteVille {
     }
 
     private boolean toucheObstacle(int x, int y) {
+        return toucheElement(x, y, arbres)
+                || toucheElement(x, y, cages);
+    }
 
-        int[][] obstacles = {
-                // Arbre
-                {32, 32}, {288, 64}, {608, 96},
-                {800, 96}, {1120, 96}, {1792, 96},
-                {32, 544}, {320, 576}, {608, 576},
-                {1248, 576}, {1696, 608},
-                {64, 960}, {640, 960}, {1184, 960},
-                {1728, 960}, {32, 1312},
-                {320, 1312}, {672, 1312},
-
-                // Cage
-                {288, 160}, {1248, 160},
-                {1792, 544}, {288, 960},
-                {1248, 1312}, {1792, 1312}
-        };
-
-        for (int[] obstacle : obstacles) {
-            if (x >= obstacle[0] && x < obstacle[0] + 32
-                    && y >= obstacle[1] && y < obstacle[1] + 32) {
+    private boolean toucheElement(int x, int y, int[][] positions) {
+        for (int[] position : positions) {
+            if (x >= position[0] && x < position[0] + 32
+                    && y >= position[1] && y < position[1] + 32) {
                 return true;
             }
         }
-
         return false;
     }
 
@@ -244,12 +232,6 @@ public class CarteVille {
 
 
     public int[] trouverCage(Livreur livreur) {
-
-        int[][] cages = {
-                {288, 160}, {1248, 160},
-                {1792, 544}, {288, 960},
-                {1248, 1312}, {1792, 1312}
-        };
 
         for (int[] cage : cages) {
             double distance = Math.hypot(

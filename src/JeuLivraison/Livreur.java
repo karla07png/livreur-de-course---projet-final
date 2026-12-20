@@ -2,9 +2,9 @@ package JeuLivraison;
 
 import Engine.Canvas;
 import Engine.ControllableActor;
-import Engine.MovementController;
-import java.awt.Color;
 import Engine.Direction;
+import Engine.MovementController;
+
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -15,6 +15,9 @@ public class Livreur extends ControllableActor {
     private BufferedImage animationRepos;
     private BufferedImage animationMarche;
     private int compteurAnimation = 0;
+    private static final int VITESSE_NORMALE = 4;
+    private static final int VITESSE_RALENTIE = 2;
+
 
     public Livreur(MovementController controller, int largeur, int hauteur) {
         super(controller, largeur, hauteur);
@@ -80,9 +83,9 @@ public class Livreur extends ControllableActor {
 
     public void adapterVitesse(boolean surPelouse) {
         if (surPelouse) {
-            setSpeed(2);
+            setSpeed(VITESSE_RALENTIE);
         } else {
-            setSpeed(4);
+            setSpeed(VITESSE_NORMALE);
         }
     }
 }

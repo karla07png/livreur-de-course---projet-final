@@ -1,14 +1,14 @@
 package JeuLivraison;
 
 import Engine.Canvas;
+import Engine.Direction;
 import Engine.MovableActor;
+
 import javax.imageio.ImageIO;
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.awt.Graphics2D;
-import Engine.Direction;
-import java.awt.Rectangle;
 
 public class Voiture extends MovableActor {
 
@@ -158,9 +158,6 @@ public class Voiture extends MovableActor {
     }
 
     public boolean toucheLivreur(Livreur livreur) {
-        return getX() < livreur.getX() + livreur.getWidth()
-                && getX() + getWidth() > livreur.getX()
-                && getY() < livreur.getY() + livreur.getHeight()
-                && getY() + getHeight() > livreur.getY();
+        return intersectsWith(livreur);
     }
 }

@@ -46,7 +46,8 @@ public class GestionChien {
     }
 
     public void apresLivraison(CarteVille carte, Livreur livreur) {
-        if (enCage) {
+        if (capture || enCage) {
+            capture = false;
             enCage = false;
             chien.reapparaitre(carte, livreur);
         }

@@ -165,10 +165,13 @@ public class JeuLivraisonGame extends Game {
                 )
         );
 
+        int hauteurHUD = 48;
+
         int cameraY = Math.max(
-                0, Math.min(
-                        livreur.getY() - getHeight() / 2,
-                        Math.max(0, carte.getHauteur() - getHeight())
+                -hauteurHUD, Math.min(
+                        livreur.getY() - (getHeight() + hauteurHUD) / 2,
+                        Math.max(-hauteurHUD,
+                                carte.getHauteur() - getHeight())
                 )
         );
 
